@@ -1232,9 +1232,11 @@ async def user_confirm_payment(callback: CallbackQuery) -> None:
 
     user = await db.get_user(payment_request['user_id'])
     if user:
-        username = f"@{user['username']}" if user['username'] else user['first_name']
+        username_display = f"@{user['username']}" if user['username'] else user['first_name']
+        username_for_give = f"@{user['username']}" if user['username'] else str(payment_request['user_id'])
     else:
-        username = str(payment_request['user_id'])
+        username_display = str(payment_request['user_id'])
+        username_for_give = str(payment_request['user_id'])
 
     coins = payment_request['coins']
 
@@ -1261,10 +1263,10 @@ async def user_confirm_payment(callback: CallbackQuery) -> None:
             await bot.send_message(
                 chat_id=admin_id,
                 text=(
-                    f"💸 Пользователь {username} подтвердил отправку денег\n\n"
+                    f"💸 Пользователь {username_display} подтвердил отправку денег\n\n"
                     f"💰 Сумма к зачислению: {format_number(coins)} коинов\n\n"
                     f"Чтобы зачислить напишите:\n"
-                    f"/give {username} {coins}"
+                    f"/give {username_for_give} {coins}"
                 )
             )
             logger.info(f"Уведомление отправлено админу @{target_admin_username} (ID: {admin_id})")
